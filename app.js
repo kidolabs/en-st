@@ -387,7 +387,7 @@ function setupGate() {
 const TM_KEY = 'es_timer';          // {end:number(ms), msg:string, warned:bool}
 const TM_MSG_KEY = 'es_timer_msg';  // last message the parent wrote
 const TM_LOCK_KEY = 'es_timeup';    // '1' while the time's-up screen must stay
-const TM_DEFAULT_MSG = "Time's up! 🌙\nHết giờ rồi con ơi!\nCất máy và đi chơi nhé! 👋";
+const TM_DEFAULT_MSG = "Time's up! 🌙\nHết giờ rồi! Hôm nay chúng ta xem tới đây thôi!";
 let tmMode = 'min';
 let tmTick = null;
 
