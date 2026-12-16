@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <!-- Access gate (casual privacy, not real security) -->
@@ -24,7 +24,8 @@
 
   <header class="topbar">
     <div class="brand">📚 English Stories</div>
-    <input id="search" class="search" type="search" placeholder="🔍 Tìm truyện..." autocomplete="off" />
+    <input id="search" class="search search-top" type="search" placeholder="🔍 Tìm truyện..." autocomplete="off" />
+    <button id="timer-btn" class="timer-btn" type="button">⏰ <span id="timer-label">Hẹn giờ</span></button>
   </header>
 
   <main>
@@ -152,6 +153,60 @@
   </div>
   <audio id="audio" preload="none"></audio>
 
-  <script src="app.js?v=17"></script>
+  <!-- Parental timer: settings -->
+  <div id="timer-modal" class="modal" hidden>
+    <div class="timer-box">
+      <div class="timer-head">
+        <div class="timer-title">⏰ Hẹn giờ cho bé</div>
+        <button id="timer-close" class="closebtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="timer-modes">
+        <button id="tm-mode-min" class="tm-mode active" type="button">⏳ Theo số phút</button>
+        <button id="tm-mode-clock" class="tm-mode" type="button">🕒 Đến giờ</button>
+      </div>
+      <div id="tm-min-pane">
+        <div class="tm-presets">
+          <button type="button" data-min="10">10 phút</button>
+          <button type="button" data-min="15">15 phút</button>
+          <button type="button" data-min="20">20 phút</button>
+          <button type="button" data-min="30">30 phút</button>
+          <button type="button" data-min="45">45 phút</button>
+          <button type="button" data-min="60">60 phút</button>
+        </div>
+        <label class="tm-label">Hoặc nhập số phút
+          <input id="tm-minutes" class="tm-input" type="number" min="1" max="600" inputmode="numeric" value="20" />
+        </label>
+      </div>
+      <div id="tm-clock-pane" hidden>
+        <label class="tm-label">Dừng lúc
+          <input id="tm-clock" class="tm-input" type="time" />
+        </label>
+      </div>
+      <label class="tm-label">Lời nhắn cho bé khi hết giờ
+        <textarea id="tm-msg" class="tm-input tm-msg" rows="3"></textarea>
+      </label>
+      <div id="tm-status" class="tm-status" hidden></div>
+      <div class="tm-actions">
+        <button id="tm-start" class="tm-start" type="button">▶️ Bắt đầu hẹn giờ</button>
+        <button id="tm-cancel" class="tm-cancel" type="button" hidden>⏹ Huỷ hẹn giờ</button>
+      </div>
+      <p id="tm-err" class="gate-err" hidden></p>
+    </div>
+  </div>
+
+  <!-- Parental timer: time's up screen -->
+  <div id="timeup" class="timeup" hidden>
+    <div class="timeup-emoji">⏰</div>
+    <div id="timeup-msg" class="timeup-msg"></div>
+    <form id="timeup-form" class="timeup-unlock">
+      <input id="timeup-code" class="gate-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Mã bố mẹ" />
+      <button type="submit" class="gate-btn">Bố mẹ mở khoá 🔓</button>
+      <p id="timeup-err" class="gate-err" hidden>Sai mã rồi 🙈</p>
+    </form>
+  </div>
+
+  <div id="timer-toast" class="timer-toast" hidden></div>
+
+  <script src="app.js?v=18"></script>
 </body>
 </html>
