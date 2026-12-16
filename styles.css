@@ -246,3 +246,65 @@ body.modal-open { overflow: hidden; }
   .subhead-title { font-size: 1.1rem; }
   .navbtn, .ccbtn { padding: 10px 16px; font-size: .95rem; }
 }
+
+/* ---- Compact top search + parental timer ---- */
+.search-top { flex: 0 1 340px; min-width: 160px; padding: 8px 14px; font-size: 1rem; border-width: 2px; }
+.timer-btn {
+  margin-left: auto; cursor: pointer; border: none; border-radius: 999px; padding: 9px 16px;
+  font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 1.05rem;
+  background: #fff; color: var(--ink); box-shadow: var(--shadow); white-space: nowrap;
+}
+.timer-btn.running { background: #845ef7; color: #fff; font-variant-numeric: tabular-nums; }
+.timer-box {
+  background: #fff8f2; border-radius: var(--radius); box-shadow: var(--shadow);
+  width: min(460px, 100%); max-height: 92vh; overflow: auto; padding: 18px 20px 20px;
+}
+.timer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.timer-title { flex: 1; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.35rem; }
+.timer-modes { display: flex; gap: 8px; margin-bottom: 14px; }
+.tm-mode, .tm-presets button {
+  cursor: pointer; border: 2px solid #ffd6a5; border-radius: 999px; padding: 8px 14px;
+  font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 1rem; background: #fff; color: var(--ink);
+}
+.tm-mode { flex: 1; }
+.tm-mode.active, .tm-presets button.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.tm-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.tm-label { display: block; font-weight: 700; margin: 10px 0 0; }
+.tm-input {
+  display: block; width: 100%; margin-top: 6px; padding: 10px 12px; font-size: 1.1rem;
+  border: 2px solid #ffd6a5; border-radius: 12px; outline: none; font-family: 'Nunito', sans-serif; background: #fff;
+}
+.tm-input:focus { border-color: var(--accent2); }
+.tm-msg { resize: vertical; }
+.tm-status { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f3f0ff; color: #5f3dc4; font-weight: 700; }
+.tm-actions { display: flex; gap: 8px; margin-top: 14px; }
+.tm-start, .tm-cancel {
+  flex: 1; cursor: pointer; border: none; border-radius: 14px; padding: 12px;
+  font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.1rem; color: #fff;
+}
+.tm-start { background: var(--accent); }
+.tm-cancel { background: #868e96; }
+.timeup {
+  position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center;
+  background: linear-gradient(135deg, #a5d8ff, #d0bfff);
+}
+.timeup[hidden] { display: none; }
+.timeup-emoji { font-size: clamp(4rem, 12vw, 8rem); line-height: 1; }
+.timeup-msg {
+  font-family: 'Baloo 2', cursive; font-weight: 800; color: #2b2257; line-height: 1.2;
+  font-size: clamp(2.4rem, 7vw, 5.5rem); max-width: 1100px; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.timeup-unlock { width: min(300px, 100%); margin-top: 18px; opacity: .85; }
+.timeup-unlock .gate-input { font-size: 1.1rem; padding: 10px; }
+.timeup-unlock .gate-btn { font-size: 1rem; padding: 10px; background: #845ef7; }
+.timer-toast {
+  position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 1500;
+  background: #845ef7; color: #fff; padding: 12px 22px; border-radius: 999px; box-shadow: var(--shadow);
+  font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.3rem;
+}
+.timer-toast[hidden] { display: none; }
+@media (max-width: 560px) {
+  .brand { font-size: 1.3rem; }
+  .search-top { order: 3; flex: 1 1 100%; }
+}

@@ -381,9 +381,170 @@ function setupGate() {
   setTimeout(() => $('#gate-input').focus(), 50);
 }
 
+// ---------- parental timer ----------
+// End time lives in localStorage so a reload doesn't reset/skip it; once time is up the
+// lock screen stays until a parent types the code (same as the access gate).
+const TM_KEY = 'es_timer';          // {end:number(ms), msg:string, warned:bool}
+const TM_MSG_KEY = 'es_timer_msg';  // last message the parent wrote
+const TM_LOCK_KEY = 'es_timeup';    // '1' while the time's-up screen must stay
+const TM_DEFAULT_MSG = "Time's up! 🌙\nHết giờ rồi con ơi!\nCất máy và đi chơi nhé! 👋";
+let tmMode = 'min';
+let tmTick = null;
+
+function tmLoad() { try { return JSON.parse(localStorage.getItem(TM_KEY)) || null; } catch { return null; } }
+function tmSave(t) { if (t) localStorage.setItem(TM_KEY, JSON.stringify(t)); else localStorage.removeItem(TM_KEY); }
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(ss).padStart(2, '0')}`;
+}
+function fmtClock(ts) { const d = new Date(ts); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+
+function tmShowToast(text, ms = 6000) {
+  const el = $('#timer-toast'); el.textContent = text; el.hidden = false;
+  clearTimeout(tmShowToast._t); tmShowToast._t = setTimeout(() => { el.hidden = true; }, ms);
+}
+
+function stopAllMedia() {
+  const v = $('#video'); if (v) v.pause();
+  const a = $('#audio'); if (a) a.pause();
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+  if (v && v.webkitDisplayingFullscreen && v.webkitExitFullscreen) v.webkitExitFullscreen();
+}
+
+function tmShowTimeUp(msg) {
+  localStorage.setItem(TM_LOCK_KEY, '1');
+  stopAllMedia();
+  $('#timer-modal').hidden = true;
+  $('#timeup-msg').textContent = msg || localStorage.getItem(TM_MSG_KEY) || TM_DEFAULT_MSG;
+  $('#timeup-code').value = ''; $('#timeup-err').hidden = true;
+  $('#timeup').hidden = false;
+}
+
+function tmRender() {
+  const t = tmLoad();
+  const btn = $('#timer-btn');
+  if (t) {
+    const left = t.end - Date.now();
+    btn.classList.add('running');
+    $('#timer-label').textContent = fmtLeft(left);
+    $('#tm-status').hidden = false;
+    $('#tm-status').textContent = `Đang hẹn giờ: dừng lúc ${fmtClock(t.end)} (còn ${fmtLeft(left)})`;
+    $('#tm-cancel').hidden = false;
+    $('#tm-start').textContent = '🔄 Đặt lại hẹn giờ';
+  } else {
+    btn.classList.remove('running');
+    $('#timer-label').textContent = 'Hẹn giờ';
+    $('#tm-status').hidden = true;
+    $('#tm-cancel').hidden = true;
+    $('#tm-start').textContent = '▶️ Bắt đầu hẹn giờ';
+  }
+}
+
+function tmCheck() {
+  if (localStorage.getItem(TM_LOCK_KEY) === '1') {
+    if ($('#timeup').hidden) tmShowTimeUp();
+    else stopAllMedia();   // keep media stopped while locked
+    return;
+  }
+  const t = tmLoad();
+  if (t) {
+    const left = t.end - Date.now();
+    if (left <= 0) { tmSave(null); tmShowTimeUp(t.msg); }
+    else if (left <= 60000 && !t.warned) { t.warned = true; tmSave(t); tmShowToast('⏰ Còn 1 phút nữa là hết giờ nhé!'); }
+  }
+  tmRender();
+}
+
+function tmSetMode(mode) {
+  tmMode = mode;
+  $('#tm-mode-min').classList.toggle('active', mode === 'min');
+  $('#tm-mode-clock').classList.toggle('active', mode === 'clock');
+  $('#tm-min-pane').hidden = mode !== 'min';
+  $('#tm-clock-pane').hidden = mode !== 'clock';
+}
+function tmSyncPresets() {
+  const v = $('#tm-minutes').value;
+  document.querySelectorAll('.tm-presets button').forEach((b) => b.classList.toggle('active', b.dataset.min === v));
+}
+function tmError(text) { const e = $('#tm-err'); e.textContent = text; e.hidden = !text; }
+
+function tmOpen() {
+  $('#tm-msg').value = localStorage.getItem(TM_MSG_KEY) || TM_DEFAULT_MSG;
+  if (!$('#tm-clock').value) {
+    const d = new Date(Date.now() + 30 * 60000);
+    $('#tm-clock').value = fmtClock(d.getTime());
+  }
+  tmError(''); tmSyncPresets(); tmRender();
+  $('#timer-modal').hidden = false;
+}
+function tmClose() { $('#timer-modal').hidden = true; }
+
+function tmStart() {
+  let end;
+  if (tmMode === 'min') {
+    const m = Number($('#tm-minutes').value);
+    if (!(m >= 1 && m <= 600)) return tmError('Nhập số phút từ 1 đến 600 nhé.');
+    end = Date.now() + Math.round(m * 60000);
+  } else {
+    const v = $('#tm-clock').value;
+    if (!/^\d{2}:\d{2}$/.test(v)) return tmError('Chọn giờ dừng nhé.');
+    const [h, mi] = v.split(':').map(Number);
+    const d = new Date(); d.setHours(h, mi, 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);   // time already passed today → tomorrow
+    end = d.getTime();
+  }
+  const msg = $('#tm-msg').value.trim() || TM_DEFAULT_MSG;
+  localStorage.setItem(TM_MSG_KEY, msg);
+  tmSave({ end, msg, warned: end - Date.now() <= 60000 });
+  tmError(''); tmRender(); tmClose();
+  tmShowToast(`⏰ Đã hẹn giờ: dừng lúc ${fmtClock(end)}`, 4000);
+}
+
+function tmCancel() {
+  const code = prompt('Nhập mã bố mẹ để huỷ hẹn giờ:');
+  if (code === null) return;
+  if (code.trim() !== GATE_CODE) return tmError('Sai mã, chưa huỷ được.');
+  tmSave(null); tmError(''); tmRender();
+  tmShowToast('Đã huỷ hẹn giờ', 3000);
+}
+
+function setupTimer() {
+  $('#timer-btn').addEventListener('click', tmOpen);
+  $('#timer-close').addEventListener('click', tmClose);
+  $('#timer-modal').addEventListener('click', (e) => { if (e.target.id === 'timer-modal') tmClose(); });
+  $('#tm-mode-min').addEventListener('click', () => tmSetMode('min'));
+  $('#tm-mode-clock').addEventListener('click', () => tmSetMode('clock'));
+  document.querySelectorAll('.tm-presets button').forEach((b) => b.addEventListener('click', () => {
+    $('#tm-minutes').value = b.dataset.min; tmSyncPresets();
+  }));
+  $('#tm-minutes').addEventListener('input', tmSyncPresets);
+  $('#tm-start').addEventListener('click', tmStart);
+  $('#tm-cancel').addEventListener('click', tmCancel);
+  $('#timeup-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if ($('#timeup-code').value.trim() === GATE_CODE) {
+      localStorage.removeItem(TM_LOCK_KEY);
+      $('#timeup').hidden = true;
+      tmRender();
+    } else {
+      $('#timeup-err').hidden = false; $('#timeup-code').value = ''; $('#timeup-code').focus();
+    }
+  });
+  // Block playback from starting while locked (e.g. media keys).
+  ['#video', '#audio'].forEach((s) => $(s).addEventListener('play', () => {
+    if (localStorage.getItem(TM_LOCK_KEY) === '1') $(s).pause();
+  }));
+  tmCheck();
+  tmTick = setInterval(tmCheck, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tmCheck(); });
+}
+
 // ---------- init ----------
 function init() {
   setupGate();
+  setupTimer();
   $('#search').addEventListener('input', (e) => { state.q = e.target.value; if (homeMode !== 'level') setHomeMode('level'); else renderHome(); });
   $('#ep-search').addEventListener('input', (e) => renderEpisodes(e.target.value));
   $('#tab-level').addEventListener('click', () => setHomeMode('level'));
