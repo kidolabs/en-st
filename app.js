@@ -424,18 +424,19 @@ function tmShowTimeUp(msg) {
 
 function tmRender() {
   const t = tmLoad();
-  const btn = $('#timer-btn');
+  const btns = document.querySelectorAll('.timer-btn');
+  const setBtns = (running, text) => btns.forEach((b) => {
+    b.classList.toggle('running', running); b.querySelector('.timer-label').textContent = text;
+  });
   if (t) {
     const left = t.end - Date.now();
-    btn.classList.add('running');
-    $('#timer-label').textContent = fmtLeft(left);
+    setBtns(true, fmtLeft(left));
     $('#tm-status').hidden = false;
     $('#tm-status').textContent = `Đang hẹn giờ: dừng lúc ${fmtClock(t.end)} (còn ${fmtLeft(left)})`;
     $('#tm-cancel').hidden = false;
     $('#tm-start').textContent = '🔄 Đặt lại hẹn giờ';
   } else {
-    btn.classList.remove('running');
-    $('#timer-label').textContent = 'Hẹn giờ';
+    setBtns(false, 'Hẹn giờ');
     $('#tm-status').hidden = true;
     $('#tm-cancel').hidden = true;
     $('#tm-start').textContent = '▶️ Bắt đầu hẹn giờ';
@@ -511,7 +512,7 @@ function tmCancel() {
 }
 
 function setupTimer() {
-  $('#timer-btn').addEventListener('click', tmOpen);
+  document.querySelectorAll('.timer-btn').forEach((b) => b.addEventListener('click', tmOpen));
   $('#timer-close').addEventListener('click', tmClose);
   $('#timer-modal').addEventListener('click', (e) => { if (e.target.id === 'timer-modal') tmClose(); });
   $('#tm-mode-min').addEventListener('click', () => tmSetMode('min'));
