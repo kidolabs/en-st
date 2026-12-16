@@ -256,6 +256,12 @@ body.modal-open { overflow: hidden; }
 }
 .timer-btn:hover { background: #f3f0ff; }
 .timer-btn-sm { padding: 4px 14px; font-size: 1rem; border-width: 2px; box-shadow: none; }
+.head-audiobtn {
+  cursor: pointer; border: 2px solid #845ef7; border-radius: 999px; padding: 4px 14px;
+  font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1rem;
+  background: #845ef7; color: #fff; white-space: nowrap; flex: 0 0 auto;
+}
+.head-audiobtn:hover { background: #7048e8; }
 .timer-btn.running { background: #845ef7; color: #fff; font-variant-numeric: tabular-nums; }
 .timer-btn.running:hover { background: #7048e8; }
 .timer-box {
@@ -310,4 +316,10 @@ body.modal-open { overflow: hidden; }
 @media (max-width: 560px) {
   .brand { font-size: 1.3rem; }
   .search-top { order: 3; flex: 1 1 100%; }
+}
+
+/* MP3 button in player header — compact on phones */
+@media (max-width: 560px) {
+  .modal-head { gap: 8px; padding: 10px 12px; }
+  .head-audiobtn, .modal-head .timer-btn-sm { padding: 3px 10px; font-size: .9rem; }
 }
