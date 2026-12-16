@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <!-- Access gate (casual privacy, not real security) -->
@@ -60,6 +60,7 @@
       <div class="modal-box">
         <div class="modal-head">
           <span id="back-topic-name" class="modal-title"></span>
+          <button id="listen-from-player" class="head-audiobtn" type="button">🎧 Nghe MP3</button>
           <button id="timer-btn-player" class="timer-btn timer-btn-sm" type="button">⏰ <span class="timer-label">Hẹn giờ</span></button>
           <button class="closebtn" id="close-modal" aria-label="Đóng">✕</button>
         </div>
@@ -71,7 +72,6 @@
           <button id="capsize" class="ccbtn sizebtn" hidden>🔠 Cỡ chữ: Vừa</button>
           <button id="loop" class="ccbtn loopbtn" aria-pressed="false">🔁 Lặp: TẮT</button>
           <button id="fs" class="navbtn fsbtn">⛶ Phóng to</button>
-          <button id="listen-from-player" class="ccbtn audiobtn">🎧 Nghe MP3</button>
           <button id="next" class="navbtn">Tập sau ▶</button>
         </div>
       </div>
