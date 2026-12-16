@@ -431,7 +431,7 @@ function init() {
   $('#audio').addEventListener('play', () => { $('#ab-play').textContent = '⏸'; });
   $('#audio').addEventListener('pause', () => { $('#ab-play').textContent = '▶️'; });
 
-  fetch('data/catalog.json')
+  fetch('data/catalog.json', { cache: 'no-cache' })
     .then((r) => r.json())
     .then((c) => {
       CATALOG = c.topics;
